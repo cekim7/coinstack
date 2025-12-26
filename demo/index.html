@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BTC L2 Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f7ff;
+            color: #445566;
+            margin: 0;
+            padding: 40px;
+        }
+        h1 {
+            text-align: center;
+            color: #5d8aa8;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+        .app-layout {
+            display: flex;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: flex-start;
+        }
+        .sidebar {
+            flex: 0 0 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: sticky;
+            top: 40px;
+        }
+        .nav-btn {
+            width: 100%;
+            padding: 16px 20px;
+            margin-top: 0;
+            background-color: #ffffff;
+            color: #5d8aa8;
+            border: 1px solid #d1e3ff;
+            text-align: left;
+            border-radius: 18px;
+            font-size: 0.95em;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .nav-btn:hover {
+            background-color: #f0f7ff;
+            color: #1976d2;
+            transform: translateX(5px);
+        }
+        .nav-btn.active {
+            background-color: #6495ed;
+            color: white;
+            box-shadow: 0 4px 15px rgba(100, 149, 237, 0.3);
+            border-color: #6495ed;
+        }
+        .content-area {
+            flex: 1.2;
+            min-width: 450px;
+        }
+        .output-column {
+            flex: 0.8;
+            position: sticky;
+            top: 40px;
+        }
+        .feature-box {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(187, 222, 251, 0.3);
+            border: 1px solid #d1e3ff;
+        }
+        .feature-box h3 {
+            margin-top: 0;
+            color: #6495ed;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+            font-size: 0.95em;
+            color: #7a8ba8;
+        }
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            margin-top: 8px;
+            border: 2px solid #e1efff;
+            border-radius: 14px;
+            box-sizing: border-box;
+            font-size: 1em;
+            font-family: inherit;
+            color: #445566;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            outline: none;
+            border-color: #bbdefb;
+            background-color: #f9fcff;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background-color: #bbdefb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(187, 222, 251, 0.5);
+        }
+        #output {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 24px;
+            border: 1px solid #d1e3ff;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 500px;
+            box-shadow: 0 8px 20px rgba(187, 222, 251, 0.3);
+            color: #334455;
+            font-size: 0.9em;
+        }
+        .output-header {
+            font-weight: 700;
+            color: #6495ed;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>BTC L2 Bridge Demo</h1>
+    
+    <div class="app-layout">
+        <div class="sidebar">
+            <button class="nav-btn active" data-target="box-wallet">Web3 Wallet</button>
+            <button class="nav-btn" data-target="box-pegin">Peg-In (BTC -> sBTC)</button>
+            <button class="nav-btn" data-target="box-pegout">Peg-Out (sBTC -> BTC)</button>
+            <button class="nav-btn" data-target="box-status">Transaction Status</button>
+            <button class="nav-btn" data-target="box-validator">Address Validator</button>
+        </div>
+
+        <div class="content-area">
+            <div id="box-wallet" class="feature-box">
+                <h3>Web3 Wallet</h3>
+                <label>Status</label>
+                <input type="text" id="walletStatus" value="Disconnected" readonly>
+                
+                <label>Connected Address</label>
+                <input type="text" id="connectedAddress" placeholder="Not connected" readonly>
+                
+                <button id="btnConnectWallet">Connect Wallet</button>
+            </div>
+
+            <div id="box-pegin" class="feature-box" style="display: none;">
+                <h3>Peg-In (BTC -> sBTC)</h3>
+                <label for="stxAddress">Stacks Recipient Address</label>
+                <input type="text" id="stxAddress" placeholder="ST1PQ..." value="ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM">
+                
+                <label for="btcPubKey">Bitcoin Public Key (Hex)</label>
+                <input type="text" id="btcPubKey" placeholder="0250..." value="0250863ad64a87ae8a2fe83c1af1a8403cb53f53e486d8511dad8a04887e5b2352">
+                
+                <button id="btnPegIn">Calculate Peg-In</button>
+            </div>
+
+            <div id="box-pegout" class="feature-box" style="display: none;">
+                <h3>Peg-Out (sBTC -> BTC)</h3>
+                <label for="btcAddress">Bitcoin Recipient Address</label>
+                <input type="text" id="btcAddress" placeholder="tb1p..." value="tb1p_mock_address">
+                
+                <label for="sBtcAmount">Amount (sBTC Sats)</label>
+                <input type="number" id="sBtcAmount" value="100000">
+                
+                <button id="btnPegOut">Initiate Peg-Out</button>
+            </div>
+
+            <div id="box-status" class="feature-box" style="display: none;">
+                <h3>Transaction Status</h3>
+                <label for="txIdInput">Transaction ID</label>
+                <input type="text" id="txIdInput" placeholder="0x...">
+                <button id="btnCheckStatus">Check Status</button>
+            </div>
+
+            <div id="box-validator" class="feature-box" style="display: none;">
+                <h3>Address Validator</h3>
+                <label for="validateAddr">Address to Validate</label>
+                <input type="text" id="validateAddr" placeholder="Enter BTC or STX address">
+                <button id="btnValidate">Validate Address</button>
+            </div>
+        </div>
+
+        <div class="output-column">
+            <div class="output-header">Live Console Output</div>
+            <div id="output">Result will appear here...</div>
+        </div>
+    </div>
+</body>
+</html>
